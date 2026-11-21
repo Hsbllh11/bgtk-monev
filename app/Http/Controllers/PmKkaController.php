@@ -6,6 +6,7 @@ use App\Models\PmKkaPengisian;
 use App\Support\SekolahResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PmKkaController extends Controller
 {
@@ -16,47 +17,33 @@ class PmKkaController extends Controller
 
     public function store(Request $request)
     {
-        // 1. Validasi Identitas
-        $validated = $request->validate([
-            'nama_guru' => 'required|string|max:255',
-            'nama_sekolah' => 'required|string|max:255',
-            'kelas_fase' => 'nullable|string|max:255',
-            'topik_materi' => 'nullable|string|max:255',
-            'nama_petugas_monev' => 'required|string|max:255',
-            'jabatan_penilai' => 'required|string|max:255',
-            'tanggal_monev' => 'required|date',
-            'sumber_data_bukti' => 'nullable|string',
-            'catatan_kekuatan' => 'nullable|string',
-            'catatan_pengembangan' => 'nullable|string',
-            'rekomendasi' => 'nullable|string',
-            'catatan_lainnya' => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->rules());
 
         $pmKka = null;
 
-        DB::transaction(function () use ($validated, $request, &$pmKka) {
+        DB::transaction(function () use ($validated, &$pmKka) {
             $sekolah = SekolahResolver::resolve($validated['nama_sekolah']);
-            
+
             $pmKka = PmKkaPengisian::create([
                 'sekolah_id' => $sekolah?->id,
                 'nama_guru' => $validated['nama_guru'],
                 'nama_sekolah' => $validated['nama_sekolah'],
-                'kelas_fase' => $validated['kelas_fase'],
-                'topik_materi' => $validated['topik_materi'],
+                'kelas_fase' => $validated['kelas_fase'] ?? null,
+                'siklus' => $validated['siklus'] ?? null,
+                'topik_materi' => $validated['topik_materi'] ?? null,
                 'nama_petugas_monev' => $validated['nama_petugas_monev'],
                 'jabatan_penilai' => $validated['jabatan_penilai'],
                 'tanggal_monev' => $validated['tanggal_monev'],
-                'sumber_data_bukti' => $validated['sumber_data_bukti'],
-                
-                // Simpan jawaban JSON
-                'level_1_jawaban' => $request->input('level_1_jawaban', []),
-                'level_2_jawaban' => $request->input('level_2_jawaban', []),
-                
-                // Simpan catatan rekap
-                'catatan_kekuatan' => $validated['catatan_kekuatan'],
-                'catatan_pengembangan' => $validated['catatan_pengembangan'],
-                'rekomendasi' => $validated['rekomendasi'],
-                'catatan_lainnya' => $validated['catatan_lainnya'],
+                'sumber_data_bukti' => $validated['sumber_data_bukti'] ?? null,
+                'level_1_jawaban' => $validated['level_1_jawaban'],
+                'level_2_jawaban' => $validated['level_2_jawaban'],
+                'level_3_jawaban' => $validated['level_3_jawaban'],
+                'level_4_jawaban' => $validated['level_4_jawaban'],
+                'pertanyaan_terbuka' => $validated['pertanyaan_terbuka'] ?? [],
+                'catatan_kekuatan' => $validated['catatan_kekuatan'] ?? null,
+                'catatan_pengembangan' => $validated['catatan_pengembangan'] ?? null,
+                'rekomendasi' => $validated['rekomendasi'] ?? null,
+                'catatan_lainnya' => $validated['catatan_lainnya'] ?? null,
             ]);
         });
 
@@ -76,43 +63,31 @@ class PmKkaController extends Controller
 
     public function update(Request $request, PmKkaPengisian $pmKka)
     {
-        // Validasi sama seperti store
-        $validated = $request->validate([
-            'nama_guru' => 'required|string|max:255',
-            'nama_sekolah' => 'required|string|max:255',
-            'kelas_fase' => 'nullable|string|max:255',
-            'topik_materi' => 'nullable|string|max:255',
-            'nama_petugas_monev' => 'required|string|max:255',
-            'jabatan_penilai' => 'required|string|max:255',
-            'tanggal_monev' => 'required|date',
-            'sumber_data_bukti' => 'nullable|string',
-            'catatan_kekuatan' => 'nullable|string',
-            'catatan_pengembangan' => 'nullable|string',
-            'rekomendasi' => 'nullable|string',
-            'catatan_lainnya' => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->rules());
 
-        DB::transaction(function () use ($validated, $request, $pmKka) {
+        DB::transaction(function () use ($validated, $pmKka) {
             $sekolah = SekolahResolver::resolve($validated['nama_sekolah']);
-            
+
             $pmKka->update([
                 'sekolah_id' => $sekolah?->id,
                 'nama_guru' => $validated['nama_guru'],
                 'nama_sekolah' => $validated['nama_sekolah'],
-                'kelas_fase' => $validated['kelas_fase'],
-                'topik_materi' => $validated['topik_materi'],
+                'kelas_fase' => $validated['kelas_fase'] ?? null,
+                'siklus' => $validated['siklus'] ?? null,
+                'topik_materi' => $validated['topik_materi'] ?? null,
                 'nama_petugas_monev' => $validated['nama_petugas_monev'],
                 'jabatan_penilai' => $validated['jabatan_penilai'],
                 'tanggal_monev' => $validated['tanggal_monev'],
-                'sumber_data_bukti' => $validated['sumber_data_bukti'],
-                
-                'level_1_jawaban' => $request->input('level_1_jawaban', []),
-                'level_2_jawaban' => $request->input('level_2_jawaban', []),
-                
-                'catatan_kekuatan' => $validated['catatan_kekuatan'],
-                'catatan_pengembangan' => $validated['catatan_pengembangan'],
-                'rekomendasi' => $validated['rekomendasi'],
-                'catatan_lainnya' => $validated['catatan_lainnya'],
+                'sumber_data_bukti' => $validated['sumber_data_bukti'] ?? null,
+                'level_1_jawaban' => $validated['level_1_jawaban'],
+                'level_2_jawaban' => $validated['level_2_jawaban'],
+                'level_3_jawaban' => $validated['level_3_jawaban'],
+                'level_4_jawaban' => $validated['level_4_jawaban'],
+                'pertanyaan_terbuka' => $validated['pertanyaan_terbuka'] ?? [],
+                'catatan_kekuatan' => $validated['catatan_kekuatan'] ?? null,
+                'catatan_pengembangan' => $validated['catatan_pengembangan'] ?? null,
+                'rekomendasi' => $validated['rekomendasi'] ?? null,
+                'catatan_lainnya' => $validated['catatan_lainnya'] ?? null,
             ]);
         });
 
@@ -130,5 +105,47 @@ class PmKkaController extends Controller
     public function cetak(PmKkaPengisian $pmKka)
     {
         return view('instrumen.pm-kka.cetak', compact('pmKka'));
+    }
+
+    private function rules(): array
+    {
+        $rules = [
+            'nama_guru' => 'required|string|max:255',
+            'nama_sekolah' => 'required|string|max:255',
+            'kelas_fase' => 'nullable|string|max:255',
+            'siklus' => 'nullable|string|max:50',
+            'topik_materi' => 'nullable|string|max:255',
+            'nama_petugas_monev' => 'required|string|max:255',
+            'jabatan_penilai' => 'required|string|max:255',
+            'tanggal_monev' => 'required|date',
+            'sumber_data_bukti' => 'nullable|string',
+
+            'level_1_jawaban' => 'required|array|min:1',
+            'level_2_jawaban' => 'required|array|min:1',
+            'level_3_jawaban' => 'required|array|min:1',
+            'level_4_jawaban' => 'required|array|min:1',
+
+            'pertanyaan_terbuka' => 'nullable|array',
+
+            'catatan_kekuatan' => 'nullable|string',
+            'catatan_pengembangan' => 'nullable|string',
+            'rekomendasi' => 'nullable|string',
+            'catatan_lainnya' => 'nullable|string',
+        ];
+
+        foreach (['level_1_jawaban', 'level_2_jawaban', 'level_3_jawaban', 'level_4_jawaban'] as $levelKey) {
+            $rules["{$levelKey}.*.skor"] = [
+                'required',
+                Rule::in(['1', '2', '3', '4', 'TD', 1, 2, 3, 4]),
+            ];
+
+            $rules["{$levelKey}.*.bukti"] = [
+                'nullable',
+                'string',
+                'required_if:' . "{$levelKey}.*.skor" . ',3,4,TD',
+            ];
+        }
+
+        return $rules;
     }
 }
