@@ -17,7 +17,7 @@ class PmKkaController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate($this->rules());
+        $validated = $this->validatePm($request);
 
         $pmKka = null;
 
@@ -63,7 +63,7 @@ class PmKkaController extends Controller
 
     public function update(Request $request, PmKkaPengisian $pmKka)
     {
-        $validated = $request->validate($this->rules());
+        $validated = $this->validatePm($request);
 
         DB::transaction(function () use ($validated, $pmKka) {
             $sekolah = SekolahResolver::resolve($validated['nama_sekolah']);
@@ -107,6 +107,37 @@ class PmKkaController extends Controller
         return view('instrumen.pm-kka.cetak', compact('pmKka'));
     }
 
+    /**
+     * Validasi instrumen PM KKA.
+     *
+     * Menggunakan validator manual + after() agar aturan bukti
+     * hanya berlaku untuk Level 2, 3, dan 4 (Level 1 hanya radio).
+     */
+    private function validatePm(Request $request): array
+    {
+        $validator = validator($request->all(), $this->rules());
+
+        $validator->after(function ($validator) use ($request) {
+            // Bukti hanya diwajibkan di Level 2, 3, 4.
+            // Level 1 tidak punya textarea bukti di Blade, jadi dilewati.
+            foreach (['level_2_jawaban', 'level_3_jawaban', 'level_4_jawaban'] as $levelKey) {
+                foreach ((array) $request->input($levelKey, []) as $no => $jawaban) {
+                    $skor  = strtoupper((string) ($jawaban['skor'] ?? ''));
+                    $bukti = trim((string) ($jawaban['bukti'] ?? ''));
+
+                    if (in_array($skor, ['3', '4', 'TD'], true) && $bukti === '') {
+                        $validator->errors()->add(
+                            "{$levelKey}.{$no}.bukti",
+                            "Bukti/catatan wajib diisi untuk indikator {$no} ({$levelKey}) dengan skor {$skor}."
+                        );
+                    }
+                }
+            }
+        });
+
+        return $validator->validate();
+    }
+
     private function rules(): array
     {
         $rules = [
@@ -133,6 +164,9 @@ class PmKkaController extends Controller
             'catatan_lainnya' => 'nullable|string',
         ];
 
+        // Aturan per-indikator: skor wajib & terbatas, bukti opsional.
+        // Kewajiban bukti untuk skor 3/4/TD ditangani di validatePm() via after(),
+        // khusus Level 2-4. Level 1 tidak memerlukan bukti.
         foreach (['level_1_jawaban', 'level_2_jawaban', 'level_3_jawaban', 'level_4_jawaban'] as $levelKey) {
             $rules["{$levelKey}.*.skor"] = [
                 'required',
@@ -142,7 +176,6 @@ class PmKkaController extends Controller
             $rules["{$levelKey}.*.bukti"] = [
                 'nullable',
                 'string',
-                'required_if:' . "{$levelKey}.*.skor" . ',3,4,TD',
             ];
         }
 

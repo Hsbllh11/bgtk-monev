@@ -248,9 +248,9 @@
                 <div>
                     <h1 class="d-h1">Hasil Pengisian <b>PM KKA</b></h1>
                     <p class="d-crumb">
-                        Dashboard  › 
+                        Dashboard  › 
                         <a href="{{ route('pm-kka.index') }}">PM KKA</a>
-                         ›  Hasil Pengisian
+                         ›  Hasil Pengisian
                     </p>
                     <p class="d-desc">
                         Detail hasil pengisian instrumen monitoring dan evaluasi PM KKA dengan Model Kirkpatrick (Level 1–4 & Pertanyaan Terbuka).
@@ -328,7 +328,7 @@
                 <p class="d-tile-val">
                     {{ $rataSemua !== null ? number_format($rataSemua, 2, ',', '.') : '-' }}<small> / 4</small>
                 </p>
-                <p class="d-tile-note">Kode TD dan indikator kosong tidak dihitung dalam rerata[cite: 1]</p>
+                <p class="d-tile-note">Kode TD dan indikator kosong tidak dihitung dalam rerata</p>
             </div>
 
             <div class="d-tile t-amber">
@@ -420,7 +420,7 @@
             <div class="d-card-top">
                 <div>
                     <h2 class="d-card-h">Rekapitulasi Berdasarkan Level</h2>
-                    <p class="d-card-s">Ringkasan skor untuk Level 1 sampai Level 4 Model Kirkpatrick.[cite: 1]</p>
+                    <p class="d-card-s">Ringkasan skor untuk Level 1 sampai Level 4 Model Kirkpatrick.</p>
                 </div>
                 <span class="d-pill">{{ count($levelAktif) }} level</span>
             </div>
@@ -504,7 +504,8 @@
                                         $deskripsiSkor = $indikator['rubrik'][(int) $skor - 1] ?? null;
                                     }
 
-                                    $tanpaBuktiSkorTinggi = is_numeric($skor) && (int) $skor >= 3 && $bukti === '';
+                                    $perluBukti = !empty($config['pakai_bukti']);
+                                    $tanpaBuktiSkorTinggi = $perluBukti && is_numeric($skor) && (int) $skor >= 3 && $bukti === '';
                                     $headerKelompok = $kelompok[$nomor] ?? ($kelompok[(string) $nomor] ?? null);
                                 @endphp
 
@@ -526,7 +527,7 @@
                                             </p>
                                         @elseif ($isTd)
                                             <p class="rubrik">
-                                                <b>TD:</b> Tidak ada kesempatan diamati (tidak diperhitungkan dalam rerata).[cite: 1]
+                                                <b>TD:</b> Tidak ada kesempatan diamati (tidak diperhitungkan dalam rerata).
                                             </p>
                                         @endif
 
@@ -536,7 +537,7 @@
                                             </div>
                                         @elseif ($tanpaBuktiSkorTinggi)
                                             <p class="bukti-warn">
-                                                Catatan: Skor {{ $skor }} belum disertai catatan bukti pada kolom Bukti.[cite: 1]
+                                                Catatan: Skor {{ $skor }} belum disertai catatan bukti pada kolom Bukti.
                                             </p>
                                         @endif
                                     </td>
@@ -562,7 +563,7 @@
             <div class="d-card-top">
                 <div>
                     <h2 class="d-card-h">Pertanyaan Terbuka</h2>
-                    <p class="d-card-s">Responden: Peserta Pelatihan (Guru).[cite: 1]</p>
+                    <p class="d-card-s">Responden: Peserta Pelatihan (Guru).</p>
                 </div>
                 <span class="d-pill">{{ count($pertanyaanTerbukaList) }} butir</span>
             </div>
