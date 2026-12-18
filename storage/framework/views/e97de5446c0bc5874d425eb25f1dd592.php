@@ -749,15 +749,76 @@
             padding: 14px 24px;
             border-top: 1px solid var(--line);
         }
+
+        /* ===================== MODAL EXPORT (BARU) ===================== */
+        .x-dlg {
+            border: 0;
+            border-radius: 18px;
+            padding: 0;
+            width: min(520px, 92vw);
+            box-shadow: 0 30px 60px -20px rgba(15, 27, 61, .45);
+        }
+
+        .x-dlg::backdrop {
+            background: rgba(15, 27, 61, .45);
+        }
+
+        .x-dlg-body {
+            padding: 22px;
+        }
+
+        .x-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .x-opt:has(input:checked) {
+            border-color: var(--p-500);
+            background: var(--p-50);
+            box-shadow: 0 0 0 3px var(--p-100);
+        }
+
+        .x-opt input {
+            accent-color: var(--p-600);
+        }
+
+        .x-grid {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 8px;
+        }
+
+        .x-all {
+            grid-column: 1 / -1;
+            font-weight: 700;
+        }
     </style>
 
     <div class="i-wrap">
 
         
-        <div>
-            <h1 class="d-h1">Instrumen <b>Pemantauan</b></h1>
-            <p class="d-crumb">Dashboard &nbsp;›&nbsp; Instrumen Pemantauan</p>
-            <p class="d-desc">Pilih instrumen monitoring dan evaluasi yang akan digunakan.</p>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+            <div>
+                <h1 class="d-h1">Instrumen <b>Pemantauan</b></h1>
+                <p class="d-crumb">Dashboard &nbsp;›&nbsp; Instrumen Pemantauan</p>
+                <p class="d-desc">Pilih instrumen monitoring dan evaluasi yang akan digunakan.</p>
+            </div>
+
+            <button type="button" class="i-btn-apply" onclick="document.getElementById('dlg-export').showModal()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                Download Data
+            </button>
         </div>
 
 
@@ -1401,7 +1462,7 @@
 
                                             <span class="i-b b-red">
                                                 Kurang / Rendah
-                                            </span> 
+                                            </span>
 
                                         <?php endif; ?>
 
@@ -1555,6 +1616,42 @@
         </div>
 
     </div>
+
+    
+    <dialog id="dlg-export" class="x-dlg">
+        <form method="GET" action="<?php echo e(route('instrumen.export')); ?>" class="x-dlg-body">
+            <h3 class="i-card-h">Download Data Instrumen</h3>
+            <p class="i-card-s">Pilih instrumen yang ingin diunduh beserta seluruh isinya.</p>
+
+            <p class="i-label" style="margin-top:18px">Instrumen</p>
+            <div class="x-grid">
+                <label class="x-opt x-all">
+                    <input type="radio" name="jenis" value="semua" checked>
+                    Semua instrumen (1 file, 1 sheet per instrumen)
+                </label>
+                <?php $__currentLoopData = \App\Support\InstrumenExporter::KATALOG; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $kode => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <label class="x-opt">
+                        <input type="radio" name="jenis" value="<?php echo e($kode); ?>"> <?php echo e($label); ?>
+
+                    </label>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </div>
+
+            <p class="i-label" style="margin-top:18px">Format</p>
+            <div class="x-grid">
+                <label class="x-opt"><input type="radio" name="format" value="xlsx" checked> Excel (.xlsx)</label>
+                <label class="x-opt"><input type="radio" name="format" value="csv"> CSV (ZIP jika lebih dari 1 tabel)</label>
+            </div>
+
+            <div class="i-filter-foot" style="margin-top:22px">
+                <button type="button" class="i-btn-clear" onclick="this.closest('dialog').close()">Batal</button>
+                <button type="submit" class="i-btn-apply"
+                    onclick="setTimeout(() => this.closest('dialog').close(), 300)">
+                    Download
+                </button>
+            </div>
+        </form>
+    </dialog>
 
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\admin\Herd\bgtk-monev\resources\views/instrumen/index.blade.php ENDPATH**/ ?>

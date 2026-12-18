@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\InstrumenController;
+use App\Http\Controllers\InstrumenExportController; // <-- TAMBAHAN: export download
 use App\Http\Controllers\WawancaraController;
 use App\Http\Controllers\TindakLanjutController;
 use App\Http\Controllers\BKController;
@@ -19,7 +20,7 @@ use App\Http\Controllers\ManajemenAkunController;
 use App\Http\Controllers\GembiraController;
 use App\Http\Controllers\PkgsdMbiController;
 use App\Http\Controllers\CetakGabunganController;
-use App\Http\Controllers\PmKkaController; // <-- TAMBAHKAN INI
+use App\Http\Controllers\PmKkaController;
 use App\Http\Controllers\Stem\StemFasdaDampakController;
 use App\Http\Controllers\Stem\StemFasdaEvaluasiController;
 use App\Http\Controllers\Stem\StemDiseminasiReactionController;
@@ -166,6 +167,14 @@ Route::middleware('auth')->group(function () {
 
 
     // ========================================================
+    // EXPORT DATA INSTRUMEN  ⬅️ WAJIB DI ATAS Route::resource('instrumen')
+    // ========================================================
+
+    Route::get('/instrumen/export', [InstrumenExportController::class, 'download'])
+        ->name('instrumen.export');
+
+
+    // ========================================================
     // RIWAYAT INSTRUMEN PEMANTAUAN (Bawaan awal)
     // ========================================================
 
@@ -247,7 +256,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ========================================================
-    // INSTRUMEN PM-KKA  ⬅️ TAMBAHKAN DISINI
+    // INSTRUMEN PM-KKA
     // ========================================================
 
     Route::get('/pm-kka', [PmKkaController::class, 'index'])->name('pm-kka.index');
